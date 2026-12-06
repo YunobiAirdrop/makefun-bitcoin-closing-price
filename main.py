@@ -17,19 +17,35 @@ Call: the relief bounce runs into trapped supply at the Dec 4 close
 
 import os
 
-TEXT = (
-    "BTC/USDT closes December 7 at $45,386 because the post-capitulation "
-    "bounce off the $40,833 low runs into trapped supply at the $45,500 "
-    "December 4 close and stalls just beneath it."
+PRICE = "45,386"
+
+REASON = (
+    "the post-capitulation bounce off the $40,833 low runs into trapped "
+    "supply at the $45,500 December 4 close and stalls just beneath it."
 )
+
+TEXT = f"BTC/USDT closes December 7 at ${PRICE} because {REASON}"
+
+
+def check_text(text):
+    """Self-check the composed entry before it is written.
+
+    The bounty allows one short text: at most 240 characters carrying
+    exactly one "$" price call (the predicted close, ${PRICE}); the other
+    dollar figures inside REASON are market levels, not calls.
+    """
+    assert len(text) <= 240, "entry text is over 240 characters"
+    assert text.count("$" + PRICE) == 1, "entry must state exactly one price call"
+    return text
 
 
 def write_entry(path):
+    text = check_text(TEXT)
     directory = os.path.dirname(path)
     if directory:
         os.makedirs(directory, exist_ok=True)
     with open(path, "w", encoding="utf-8") as handle:
-        handle.write(TEXT)
+        handle.write(text)
 
 
 if __name__ == "__main__":
